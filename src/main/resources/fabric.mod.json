@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "paycutscene",
+  "version": "1.0.0",
+  "name": "Pay Cutscene",
+  "environment": "client",
+  "entrypoints": { "client": ["paycut.PayCutscene"] },
+  "depends": { "minecraft": "1.21.11", "fabric-api": "*" }
+}
