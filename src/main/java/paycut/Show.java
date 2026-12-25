@@ -23,7 +23,6 @@ final class Show {
     private static final Random RNG = new Random();
     private static Pay pay;
     static Theme theme;
-    private static int scene;
     private static long start;
     private static int tier, entrance, particles, lastCombo = -1;
 
@@ -44,12 +43,6 @@ final class Show {
         } while (combo == lastCombo);
         lastCombo = combo;
         theme = THEMES[tier][t];
-        if (pay.value > 200e6) { // 0 = gold splash, 1 = crystal, 2 = titan
-            scene = tier == 1 ? RNG.nextInt(3) : tier == 2 ? (RNG.nextBoolean() ? 0 : 2) : 1 + RNG.nextInt(2);
-            Big.second = tier < 2 ? -1 : (scene + 1 + RNG.nextInt(2)) % 3; // two scenes at once from 500M
-            theme = scene == 0 ? THEMES[1][0] : scene == 1 ? THEMES[1][1] : THEMES[2][0];
-        }
-        Fx.pick(tier);
         start = System.currentTimeMillis();
         var p = MinecraftClient.getInstance().player;
         if (p == null) return;
@@ -70,10 +63,6 @@ final class Show {
         if (t > length) { pay = null; return; }
 
         int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
-        if (pay.value > 200e6) {
-            Big.render(ctx, scene, pay.name, pay.label, t, length, w, h);
-            return;
-        }
         float fade = Math.min(1, Math.min(t * 4, (length - t) * 2));
         float in = Math.min(1, t / 0.6f);
         float ease = 1 + 2.7f * (float) Math.pow(in - 1, 3) + 1.7f * (float) Math.pow(in - 1, 2); // overshoot
@@ -126,7 +115,7 @@ final class Show {
         }
 
         // Giant amount: slam in, fly up from below, or spin in
-        float scale = Math.min(w * 0.6f / Math.max(1, client.textRenderer.getWidth(pay.label)), h * 0.035f);
+        float scale = w * 0.6f / Math.max(1, client.textRenderer.getWidth(pay.label));
         float y = h * 0.47f;
         m.pushMatrix();
         if (entrance == 1) m.translate(w / 2f, y + (1 - ease) * h);
